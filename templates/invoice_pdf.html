@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bill #{{ invoice.id }}</title>
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+        }
+
+        .bill-container {
+            width: 340px;
+            margin: auto;
+            background: #ffffff;
+            padding: 15px;
+            border: 2px solid #222;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin: 5px 0;
+            color: #2c3e50;
+        }
+
+        .center {
+            text-align: center;
+            font-size: 12px;
+            color: #555;
+        }
+
+        .line {
+            border-top: 1px dashed #888;
+            margin: 10px 0;
+        }
+
+        .info {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            text-align: left;
+            padding: 5px 0;
+            border-bottom: 1px solid #000;
+        }
+
+        td {
+            padding: 4px 0;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .totals {
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .totals div {
+            display: flex;
+            justify-content: space-between;
+            margin: 3px 0;
+        }
+
+        .grand {
+            font-size: 16px;
+            font-weight: bold;
+            color: #0a7d00;
+            border-top: 2px solid #000;
+            padding-top: 6px;
+            margin-top: 6px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 10px;
+            color: #444;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 8px;
+            border: none;
+            background: #2c3e50;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1a242f;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+
+            .bill-container {
+                box-shadow: none;
+                border: none;
+                width: 80mm;
+            }
+
+            button {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="bill-container">
+
+    <!-- SHOP DETAILS -->
+    <h2>{{ admin.shop_name }}</h2>
+
+    <div class="center">
+        {{ admin.address }}<br>
+        {{ admin.email }}
+    </div>
+
+    <div class="line"></div>
+
+    <!-- BILL INFO -->
+    <div class="info">
+        <strong>Bill No:</strong> {{ invoice.id }}<br>
+        <strong>Date:</strong> {{ invoice.date.split(' ')[0] }}<br>
+        <strong>Time:</strong> {{ invoice.date.split(' ')[1] }}
+    </div>
+
+    <div class="line"></div>
+
+    <!-- CUSTOMER DETAILS -->
+    <div class="info">
+        <strong>Customer Details</strong><br>
+
+        <strong>Name:</strong>
+        {{ customer.name if customer else invoice.customer_name }}<br>
+
+        {% if customer %}
+            <strong>Contact:</strong> {{ customer.phone }}<br>
+            <strong>Place:</strong> {{ customer.address }}<br>
+        {% endif %}
+    </div>
+
+    <div class="line"></div>
+
+    <!-- PRODUCTS TABLE -->
+    <table>
+        <tr>
+            <th>Item</th>
+            <th class="right">Qty</th>
+            <th class="right">Amt</th>
+        </tr>
+
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product_name }}</td>
+            <td class="right">{{ item.quantity }}</td>
+            <td class="right">₹ {{ "%.2f"|format(item.quantity * item.price) }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="line"></div>
+
+    <!-- TOTALS -->
+    <div class="totals">
+        <div>
+            <span>Total</span>
+            <span>₹ {{ "%.2f"|format(invoice.total) }}</span>
+        </div>
+        <div>
+            <span>Discount</span>
+            <span>₹ {{ "%.2f"|format(invoice.discount) }}</span>
+        </div>
+        <div>
+            <span>GST (18%)</span>
+            <span>₹ {{ "%.2f"|format(invoice.gst) }}</span>
+        </div>
+
+        <div class="grand">
+            <span>Grand Total</span>
+            <span>₹ {{ "%.2f"|format(invoice.grand_total) }}</span>
+        </div>
+    </div>
+
+    <div class="line"></div>
+
+    <div class="footer">
+        Thank You! Visit Again 😊
+    </div>
+
+    <!-- DASHBOARD BUTTON -->
+    <a href="{{ url_for('home.home') }}">
+        <button>🏠 Dashboard</button>
+    </a>
+
+    <!-- PRINT BUTTON -->
+    <button onclick="window.print()">🖨 Print Bill</button>
+
+    <!-- LOGOUT BUTTON -->
+    <a href="{{ url_for('auth.logout') }}">
+        <button>🔒 Logout</button>
+    </a>
+
+</div>
+
+</body>
+</html>

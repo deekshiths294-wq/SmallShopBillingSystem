@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Products</title>
+
+    <script>
+        history.pushState(null, null, location.href);
+        window.onpopstate = function () {
+            history.go(1);
+        };
+    </script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: #f4f6f9;
+        }
+
+        .topnav {
+            background: #1f2d3d;
+            padding: 15px 40px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-right a {
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: 500;
+        }
+
+        .dashboard-link {
+            color: white;
+        }
+
+        .logout-link {
+            color: #e74c3c;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 8px;
+            width: 200px;
+        }
+
+        button {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            float: right;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .edit-btn {
+            background: #f1c40f;
+            border: none;
+            padding: 6px 10px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #c0392b;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .info-box {
+            background: #eaf2ff;
+            color: #2c3e50;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .no-result {
+            background: #ffe6e6;
+            color: #c0392b;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .clear-link {
+            margin-left: 20px;
+            text-decoration: none;
+            color: blue;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Top Navigation -->
+<div class="topnav">
+    <div>My Billing System</div>
+
+    <div class="nav-right">
+        <a href="{{ url_for('home.home') }}" class="dashboard-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('auth.logout') }}" class="logout-link">
+            Logout
+        </a>
+    </div>
+</div>
+
+<div class="content">
+
+    <h2>Products</h2>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Search Form -->
+    <form method="GET" class="search-box">
+        <input type="text" name="search"
+               placeholder="Search product..."
+               value="{{ search or '' }}">
+
+        <button type="submit">Search</button>
+
+        {% if search %}
+            <a href="{{ url_for('products.products') }}">
+                <button type="button">Clear</button>
+            </a>
+        {% endif %}
+
+        <a href="{{ url_for('products.add_product') }}">
+            <button type="button" class="add-btn">Add Product</button>
+        </a>
+    </form>
+
+    <!-- Search Result Message -->
+    {% if search %}
+        {% if match_count and match_count > 0 %}
+            <div class="info-box">
+                🔍 {{ match_count }} record(s) found for "{{ search }}"
+                <a href="{{ url_for('products.products') }}" class="clear-link">
+                    ✖ Clear
+                </a>
+            </div>
+        {% else %}
+            <div class="no-result">
+                ❌ No product found for "{{ search }}"
+                <a href="{{ url_for('products.products') }}" class="clear-link">
+                    ✖ Clear
+                </a>
+            </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- Products Table -->
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Actions</th>
+        </tr>
+
+        {% if products %}
+            {% for product in products %}
+            <tr>
+                <td>{{ product[1] }}</td>
+                <td>{{ product[2] }}</td>
+                <td>{{ product[3] }}</td>
+                <td>
+                    <a href="{{ url_for('products.edit_product', id=product[0]) }}">
+                        <button class="edit-btn">Edit</button>
+                    </a>
+
+                    <a href="{{ url_for('products.delete_product', id=product[0]) }}"
+                       onclick="return confirm('Are you sure?')">
+                        <button class="delete-btn">Delete</button>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="4" style="text-align:center;">
+                    No products available
+                </td>
+            </tr>
+        {% endif %}
+    </table>
+
+</div>
+
+</body>
+</html>
