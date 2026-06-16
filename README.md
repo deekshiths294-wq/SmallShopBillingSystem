@@ -1,0 +1,2 @@
+# SmallShopBillingSystem
+python based project 
