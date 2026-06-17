@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Invoice</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f6f9;
+        }
+        .box {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-top: 10px;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            background: green;
+            color: white;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Edit Invoice #{{ invoice.id }}</h2>
+
+    <form method="POST">
+        <label>Total:</label>
+        <input type="text" value="{{ invoice.total }}" readonly>
+
+        <label>Discount:</label>
+        <input type="number" name="discount" value="{{ invoice.discount }}" required>
+
+        <button type="submit">Update Invoice</button>
+    </form>
+</div>
+
+</body>
+</html>
