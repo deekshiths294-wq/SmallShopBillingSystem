@@ -33,3 +33,7 @@ A web-based billing and inventory management system developed using **Python Fla
 
 ## 👨‍💻 Author
 **Deekshith D Shetty**
+## 👨‍💻 Author
+
+**Deekshith D Shetty**
+GitHub: https://github.com/deekshiths294-wq
